@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: choyxona
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?.env faylida DB_PASSWORD ni bering}
+      POSTGRES_DB: choyxona
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Baza tashqariga ochilmaydi — faqat ilova ko'radi
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U choyxona"]
+      interval: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://choyxona:${DB_PASSWORD}@db:5432/choyxona
+      JWT_SECRET: ${JWT_SECRET:?.env faylida JWT_SECRET ni bering (openssl rand -hex 32)}
+      SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:-}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      APP_TZ: Asia/Tashkent
+    ports:
+      - "4000:4000"
+
+volumes:
+  pgdata:
