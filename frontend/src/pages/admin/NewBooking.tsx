@@ -2,6 +2,7 @@ import { AlertTriangle, Check, CheckCircle2, Users, XCircle } from 'lucide-react
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../api';
+import { DateField, PhoneInput, phoneComplete, TimeField } from '../../components/pickers';
 import { ErrorNote, PageHeader, useToast } from '../../components/ui';
 import { dateKey, dayLabel, hhmm, toIso } from '../../format';
 
@@ -89,15 +90,15 @@ export function NewBooking() {
                 Bronsiz keldi, hozir o‘tiradi
               </label>
             </div>
-            <div className="grid4">
-              <label className="field">
+            <div className="grid4" style={{ gridTemplateColumns: '1.5fr 1fr 0.9fr 1.1fr' }}>
+              <div className="field">
                 Qaysi kun?
-                <input type="date" value={date} min={dateKey()} disabled={seatNow} onChange={(e) => setDate(e.target.value)} />
-              </label>
-              <label className="field">
+                <DateField label="Qaysi kun" value={date} min={dateKey()} disabled={seatNow} onChange={setDate} />
+              </div>
+              <div className="field">
                 Soat nechaga?
-                <input type="time" step={900} value={seatNow ? hhmm(new Date()) : time} disabled={seatNow} onChange={(e) => setTime(e.target.value)} />
-              </label>
+                <TimeField label="Soat" value={seatNow ? hhmm(new Date()) : time} disabled={seatNow} onChange={setTime} />
+              </div>
               <label className="field">
                 Necha kishi?
                 <span className="with-icon">
@@ -151,7 +152,7 @@ export function NewBooking() {
         <aside className="side card col">
           <h2>Mijoz</h2>
           <label className="field">Ismi<input required value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <label className="field">Telefon<input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+          <PhoneInput label="Telefon" required value={phone} onChange={setPhone} />
           <div className="grid2">
             <label className="field">Zakalat (bo‘lsa)<input inputMode="numeric" placeholder="0" value={deposit} onChange={(e) => setDeposit(e.target.value)} /></label>
             <label className="field">To‘lov usuli
@@ -169,7 +170,7 @@ export function NewBooking() {
           )}
           {past && <div className="error-note">Tanlangan vaqt o‘tib ketgan. Sana va soatni tekshiring.</div>}
           <ErrorNote error={error} />
-          <button className="btn primary big" disabled={busy || !roomId || past}>
+          <button className="btn primary big" disabled={busy || !roomId || past || !phoneComplete(phone) || name.trim().length < 2}>
             <Check size={18} aria-hidden />
             {seatNow ? 'Xonani ochish' : 'Bron qilish'}
           </button>

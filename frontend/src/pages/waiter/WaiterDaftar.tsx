@@ -1,9 +1,10 @@
 import { ChevronLeft, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api, uuid } from '../../api';
+import { api } from '../../api';
 import { useAuth } from '../../auth';
-import { MenuPicker, type Product } from '../../components/MenuPicker';
+import { MenuPicker } from '../../components/MenuPicker';
+import { useAddFeedback } from '../../components/useAddFeedback';
 import { ErrorNote, useToast } from '../../components/ui';
 import { groupExtras, hhmm, som } from '../../format';
 import { useLoad, useSocketEvent } from '../../hooks';
@@ -18,7 +19,11 @@ export function WaiterDaftar() {
   const [view, setView] = useState<'menu' | 'book'>('menu');
   const [error, setError] = useState<string | null>(null);
   const b = useLoad(() => api(`/bookings/${id}`), [id]);
-  useSocketEvent('items:changed', () => b.reload(), id);
+  const add = useAddFeedback(id, b.data?.roomName ?? 'Xona', () => b.reload(), setError);
+  useSocketEvent('items:changed', (p) => {
+    b.reload();
+    if (p.action === 'add' && p.byId !== user?.id) toast({ kind: 'info', text: `${p.by}: ${p.name} × ${p.qty}`, sub: `${p.room} daftariga qo‘shdi` });
+  }, id);
 
   const remove = async (itemId: number) => {
     try {
@@ -27,20 +32,6 @@ export function WaiterDaftar() {
       toast({ kind: 'ok', text: 'Bekor qilindi' });
     } catch (e: any) {
       toast({ kind: 'error', text: e.message });
-    }
-  };
-
-  const add = async (p: Product) => {
-    setError(null);
-    const clientKey = uuid();
-    const send = () => api(`/bookings/${id}/items`, { method: 'POST', body: { productId: p.id, qty: 1, clientKey } });
-    try {
-      // Internet uzilsa bir marta qayta urinadi — clientKey tufayli ikki marta yozilmaydi
-      const it = await send().catch((e) => (e.status === 0 ? new Promise((r) => setTimeout(r, 800)).then(send) : Promise.reject(e)));
-      b.reload();
-      toast({ kind: 'ok', text: `${p.name} yozildi`, action: { label: 'Bekor qilish', run: () => remove(it.id) } });
-    } catch (e: any) {
-      setError(e.message);
     }
   };
 

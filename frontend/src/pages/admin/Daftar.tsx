@@ -1,9 +1,10 @@
 import { Phone, Plus, QrCode, Receipt, Trash2, Users, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api, uuid } from '../../api';
+import { api } from '../../api';
 import { useAuth } from '../../auth';
-import { MenuPicker, type Product } from '../../components/MenuPicker';
+import { MenuPicker } from '../../components/MenuPicker';
+import { useAddFeedback } from '../../components/useAddFeedback';
 import { QrCard } from '../../components/QrCard';
 import { BackLink, Empty, ErrorNote, useToast } from '../../components/ui';
 import { groupExtras, hhmm, somFull, type LedgerItem } from '../../format';
@@ -43,18 +44,12 @@ export function Daftar() {
   const [deleting, setDeleting] = useState<number | null>(null);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
-  useSocketEvent('items:changed', () => b.reload(), id);
+  const add = useAddFeedback(id, b.data?.roomName ?? 'Xona', () => b.reload(), setError);
+  useSocketEvent('items:changed', (p) => {
+    b.reload();
+    if (p.action === 'add' && p.byId !== user?.id) toast({ kind: 'info', text: `${p.by}: ${p.name} × ${p.qty}`, sub: `${p.room} daftariga qo‘shdi` });
+  }, id);
 
-  const add = async (p: Product) => {
-    setError(null);
-    try {
-      const it = await api(`/bookings/${id}/items`, { method: 'POST', body: { productId: p.id, qty: 1, clientKey: uuid() } });
-      b.reload();
-      toast({ kind: 'ok', text: `${p.name} yozildi`, action: { label: 'Bekor qilish', run: () => remove(it.id, 'xato bosildi') } });
-    } catch (e: any) {
-      setError(e.message);
-    }
-  };
   const remove = async (itemId: number, why?: string) => {
     setError(null);
     try {

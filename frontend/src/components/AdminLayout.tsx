@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { ROLE } from '../format';
 import { useSocketEvent } from '../hooks';
+import { OverdueReminders } from './OverdueReminders';
 import { useToast } from './ui';
 
 export function AdminLayout() {
@@ -73,6 +74,7 @@ export function AdminLayout() {
         </div>
       </nav>
       <main className="admin-main">
+        <OverdueReminders />
         <Outlet />
       </main>
     </div>

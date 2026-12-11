@@ -1,6 +1,7 @@
 import { CalendarDays, CheckCircle2, Coffee } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api } from '../../api';
+import { Calendar, MONTHS_UZ, PhoneInput, phoneComplete, TimeField } from '../../components/pickers';
 import { ErrorNote, Stepper } from '../../components/ui';
 import { addDays, dateKey, dayLabel, dayShort, hhmm, toIso } from '../../format';
 
@@ -26,6 +27,7 @@ export function PublicBooking() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<any>(null);
   const [busy, setBusy] = useState(false);
+  const [calOpen, setCalOpen] = useState(false);
 
   const past = new Date(toIso(date, time)).getTime() < Date.now();
   useEffect(() => {
@@ -91,11 +93,15 @@ export function PublicBooking() {
                 </button>
               );
             })}
-            <label className={`day-pick-other ${days.includes(date) ? '' : 'on'}`} style={{ position: 'relative', flex: 1, height: 62, borderRadius: 10, border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', background: days.includes(date) ? '#fff' : 'var(--ink)', color: days.includes(date) ? 'inherit' : '#fff' }}>
-              {days.includes(date) ? <CalendarDays size={20} aria-hidden /> : <span className="b">{Number(date.slice(8))}</span>}
-              <input type="date" aria-label="Boshqa sana" min={today} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} style={{ position: 'absolute', inset: 0, opacity: 0 }} />
-            </label>
+            <button type="button" className={days.includes(date) ? '' : 'on'} aria-label="Boshqa sana" onClick={() => setCalOpen((o) => !o)}>
+              {days.includes(date) ? <CalendarDays size={20} aria-hidden /> : <><span className="top">{MONTHS_UZ[Number(date.slice(5, 7)) - 1].slice(0, 3)}</span><span className="d">{Number(date.slice(8))}</span></>}
+            </button>
           </div>
+          {calOpen && (
+            <div className="card" style={{ padding: 12, boxShadow: '0 0 0 1px var(--line)' }}>
+              <Calendar value={date} min={today} onPick={(v) => (setDate(v), setCalOpen(false))} />
+            </div>
+          )}
         </section>
         <section className="col" style={{ gap: 10 }}>
           <h2 style={{ fontSize: 15 }}>Soat nechaga?</h2>
@@ -103,9 +109,9 @@ export function PublicBooking() {
             {TIMES.map((t) => (
               <button key={t} type="button" className={time === t ? 'on' : ''} onClick={() => setTime(t)}>{t}</button>
             ))}
-            <label style={{ gridColumn: 'span 2' }}>
-              <input type="time" step={900} aria-label="Boshqa vaqt" value={time} onChange={(e) => e.target.value && setTime(e.target.value)} className="input" style={{ height: 44, textAlign: 'center', borderColor: TIMES.includes(time) ? 'var(--line)' : 'var(--ink)' }} />
-            </label>
+            <div style={{ gridColumn: 'span 2' }}>
+              <TimeField label="Boshqa vaqt" value={time} onChange={setTime} />
+            </div>
           </div>
         </section>
         <section className="row">
@@ -128,11 +134,11 @@ export function PublicBooking() {
         </section>
         <section className="col">
           <label className="field">Ismingiz<input required minLength={2} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
-          <label className="field">Telefon<input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" /></label>
+          <PhoneInput label="Telefon" required autoComplete="tel" value={phone} onChange={setPhone} />
         </section>
         <ErrorNote error={error} />
         <div className="col" style={{ gap: 10, marginTop: 'auto' }}>
-          <button className="btn primary big block" disabled={busy || !roomId || past}>Bron qilish</button>
+          <button className="btn primary big block" disabled={busy || !roomId || past || !phoneComplete(phone)}>Bron qilish</button>
           <p className="small muted" style={{ margin: 0, textAlign: 'center', lineHeight: 1.45 }}>Administrator qo‘ng‘iroq qilib tasdiqlaydi.</p>
         </div>
       </div>

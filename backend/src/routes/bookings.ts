@@ -334,7 +334,7 @@ bookingsRouter.post(
       await audit(db, req.user!.id, 'item.add', 'booking', id, { room: booking.room_name, name: p.name, qty: b.qty, unitPrice: p.price, itemId: item.id });
       return { item, booking, duplicate: false };
     });
-    if (!duplicate) emitBooking(booking, 'items:changed', { by: req.user!.name });
+    if (!duplicate) emitBooking(booking, 'items:changed', { action: 'add', by: req.user!.name, byId: req.user!.id, name: item.name, qty: item.qty, room: booking.room_name });
     res.status(duplicate ? 200 : 201).json({
       id: item.id, productId: item.product_id, name: item.name, unitPrice: item.unit_price, qty: item.qty, kind: item.kind, createdAt: item.created_at, duplicate,
     });
@@ -373,7 +373,7 @@ bookingsRouter.delete(
       });
       return booking;
     });
-    emitBooking(booking, 'items:changed', { by: user.name });
+    emitBooking(booking, 'items:changed', { action: 'delete', by: user.name, byId: user.id, room: booking.room_name });
     res.json({ ok: true });
   }),
 );

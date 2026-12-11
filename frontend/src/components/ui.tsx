@@ -1,7 +1,8 @@
-import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { AlertCircle, Bell, CheckCircle2, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { dayLabel, addDays } from '../format';
+import { addDays } from '../format';
+import { DatePopoverLabel } from './pickers';
 
 export function BackLink({ to, label = 'Orqaga' }: { to: string; label?: string }) {
   return (
@@ -30,10 +31,7 @@ export function DateSwitch({ value, onChange }: { value: string; onChange: (v: s
       <button type="button" aria-label="Oldingi kun" onClick={() => onChange(addDays(value, -1))}>
         <ChevronLeft size={17} />
       </button>
-      <label className="date-label">
-        {dayLabel(value)}
-        <input type="date" value={value} onChange={(e) => e.target.value && onChange(e.target.value)} aria-label="Sana" />
-      </label>
+      <DatePopoverLabel value={value} onChange={onChange} />
       <button type="button" aria-label="Keyingi kun" onClick={() => onChange(addDays(value, 1))}>
         <ChevronRight size={17} />
       </button>
@@ -80,39 +78,49 @@ export function ErrorNote({ error }: { error: string | null }) {
 interface ToastItem {
   id: number;
   text: string;
-  kind: 'ok' | 'error';
+  /** Ikkinchi qator: qayerga, kim */
+  sub?: string;
+  kind: 'ok' | 'error' | 'info';
   action?: { label: string; run: () => void };
 }
 const ToastCtx = createContext<(t: Omit<ToastItem, 'id'>) => void>(() => {});
 let nextId = 1;
 
+/** Bir vaqtda bitta xabar: yangisi eskisining o'rnini oladi, vaqt qaytadan sanaladi */
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<ToastItem[]>([]);
+  const [item, setItem] = useState<ToastItem | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
   const push = useCallback((t: Omit<ToastItem, 'id'>) => {
-    const id = nextId++;
-    setItems([{ ...t, id }]);
-    setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), t.action ? 6000 : 3500);
+    clearTimeout(timer.current);
+    setItem({ ...t, id: nextId++ });
+    timer.current = setTimeout(() => setItem(null), t.action ? 6000 : 3500);
   }, []);
+  const Icon = item?.kind === 'error' ? AlertCircle : item?.kind === 'info' ? Bell : CheckCircle2;
   return (
     <ToastCtx.Provider value={push}>
       {children}
       <div className="toasts" aria-live="polite">
-        {items.map((t) => (
-          <div key={t.id} className={`toast ${t.kind}`}>
-            <span className="grow">{t.text}</span>
-            {t.action && (
+        {item && (
+          <div key={item.id} className={`toast ${item.kind}`}>
+            <Icon size={20} className="toast-ic" aria-hidden />
+            <span className="grow">
+              <span className="toast-t">{item.text}</span>
+              {item.sub && <span className="toast-s">{item.sub}</span>}
+            </span>
+            {item.action && (
               <button
                 type="button"
                 onClick={() => {
-                  t.action!.run();
-                  setItems((xs) => xs.filter((x) => x.id !== t.id));
+                  clearTimeout(timer.current);
+                  setItem(null);
+                  item.action!.run();
                 }}
               >
-                {t.action.label}
+                {item.action.label}
               </button>
             )}
           </div>
-        ))}
+        )}
       </div>
     </ToastCtx.Provider>
   );

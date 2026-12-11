@@ -2,6 +2,7 @@ import { Check, DoorOpen, Phone, Save, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api';
+import { DateField, TimeField } from '../../components/pickers';
 import { ErrorNote, PageHeader, useToast } from '../../components/ui';
 import { dateKey, dayLabel, hhmm, som, somFull, toIso } from '../../format';
 import { useLoad } from '../../hooks';
@@ -85,8 +86,8 @@ export function BookingPage() {
             <section className="card col">
               <h2>Vaqt yoki xonani o‘zgartirish</h2>
               <div className="grid2">
-                <label className="field">Kun<input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></label>
-                <label className="field">Soat<input type="time" step={900} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></label>
+                <div className="field">Kun<DateField label="Kun" value={form.date} min={dateKey()} onChange={(v) => setForm({ ...form, date: v })} /></div>
+                <div className="field">Soat<TimeField label="Soat" value={form.time} onChange={(v) => setForm({ ...form, time: v })} /></div>
                 <label className="field">Kishi<input type="number" min={1} value={form.guests} onChange={(e) => setForm({ ...form, guests: Number(e.target.value) })} /></label>
                 <label className="field">Xona
                   <select value={form.roomId} onChange={(e) => setForm({ ...form, roomId: Number(e.target.value) })}>

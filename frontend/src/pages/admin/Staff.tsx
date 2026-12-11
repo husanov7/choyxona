@@ -1,6 +1,7 @@
 import { KeyRound, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../../api';
+import { PhoneInput } from '../../components/pickers';
 import { ErrorNote, useToast } from '../../components/ui';
 import { ROLE } from '../../format';
 import { useLoad } from '../../hooks';
@@ -62,7 +63,7 @@ export function Staff() {
               <option value="waiter">Ofitsiant</option><option value="admin">Administrator</option><option value="owner">Egasi</option>
             </select>
           </label>
-          {!isWaiter && <label className="field">Telefon<input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>}
+          {!isWaiter && <PhoneInput label="Telefon" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />}
           <label className="field">{isWaiter ? '4 xonali PIN' : 'Parol'}<input type={isWaiter ? 'text' : 'password'} inputMode={isWaiter ? 'numeric' : undefined} maxLength={isWaiter ? 4 : undefined} value={form.secret} onChange={(e) => setForm({ ...form, secret: e.target.value })} /></label>
           <button className="btn primary" disabled={form.name.trim().length < 2 || !form.secret}
             onClick={() => run(async () => {

@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth, type User } from '../auth';
+import { PhoneInput } from '../components/pickers';
 import { ErrorNote } from '../components/ui';
 
 export function Login() {
@@ -51,10 +52,7 @@ function PasswordLogin({ onDone }: { onDone: (t: string, u: User) => void }) {
   };
   return (
     <form className="card col" onSubmit={submit}>
-      <label className="field">
-        Telefon
-        <input type="tel" autoComplete="username" value={phone} onChange={(e) => setPhone(e.target.value)} />
-      </label>
+      <PhoneInput label="Telefon" autoComplete="username" value={phone} onChange={setPhone} />
       <label className="field">
         Parol
         <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
